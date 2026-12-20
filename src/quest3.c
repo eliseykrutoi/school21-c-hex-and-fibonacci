@@ -1,36 +1,46 @@
+#include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-long long fibonachi_finder() {
-    long long checkable_digit, middle;
-    long long fibonachi_first = 0, fibonachi_second = 1;
-    int error = 0, place = 0;
-    char check;
-    long long result = -1; /*по умолчанию считаем что неправильно*/
+enum { MAX_INDEX = 92 };
 
-    if (scanf("%lld%c", &checkable_digit, &check) != 2 || check != '\n' ||
-        checkable_digit < 0 || checkable_digit > 92) {
-        /*проверяем на корректность ввода, т, е выводится маркер ошибки*/
-        error = 1;
+static int read_index(void) {
+    int ch = getchar();
+    while (ch == ' ' || ch == '\t') ch = getchar();
+    if (ch == '+') ch = getchar();
+    if (!isdigit(ch)) return -1;
+
+    int index = 0;
+    while (isdigit(ch)) {
+        index = 10 * index + (ch - '0');
+        if (index > MAX_INDEX) return -1;
+        ch = getchar();
     }
 
-    if (error) {
-        printf("n/a\n"); /*если есть маркер ошибки то выводит ошибку*/
-    } else {
-        while (place < checkable_digit) { /*пока положение цифры в ряде фибонначи меньше вводимого значения*/
-            middle = fibonachi_first + fibonachi_second; /*переменная сохраняющая сумму предыдущих двух цифр, по сути является третьей в ряде из трех*/
-            fibonachi_first = fibonachi_second; /*первому числу присваивается значение следующего*/
-            fibonachi_second = middle; /*второму числу присваивается значение третьего*/
-            place++;
-        }
-        result = fibonachi_first; /*в результате получаем посчитанное число*/
-    }
-    return result;
+    while (ch == ' ' || ch == '\t' || ch == '\r') ch = getchar();
+    if ((ch != '\n' && ch != EOF) || ferror(stdin)) return -1;
+    return index;
 }
 
-int main() {
-    long long digit = fibonachi_finder();
-    if (digit != -1) {
-        printf("%lld\n", digit);
+static long long fibonacci(int index) {
+    if (index == 0) return 0;
+
+    long long previous = 0, current = 1;
+    /* Stop at F(index). F(93) would overflow a signed 64-bit integer. */
+    for (int i = 2; i <= index; ++i) {
+        long long next = previous + current;
+        previous = current;
+        current = next;
     }
-    return 0;
+    return current;
+}
+
+int main(void) {
+    int index = read_index();
+    if (index < 0) {
+        puts("n/a");
+        return EXIT_FAILURE;
+    }
+    printf("%lld\n", fibonacci(index));
+    return EXIT_SUCCESS;
 }
